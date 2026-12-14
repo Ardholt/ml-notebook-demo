@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ticket escalation demo</title>
+<style>body{font:16px/1.5 Georgia,serif;max-width:560px;margin:0 auto;padding:20px;color:#1c1c1c;background:#fbfaf7}h1{font-size:1.4rem}label{display:block;margin-top:14px;font:600 .9rem system-ui}input[type=range]{width:100%}output{font:.9rem system-ui;color:#555;margin-left:6px}.res{margin-top:24px;padding:16px;border:1px solid #1c1c1c}.bar{height:14px;background:#ddd;margin-top:8px}.bar i{display:block;height:100%;background:#1c1c1c;width:0}.big{font-size:2rem}small{color:#555}</style></head><body>
+<h1>Ticket escalation demo</h1><p>Move the sliders. The page runs the trained logistic regression from the repository in your browser; nothing is sent anywhere.</p>
+<div id="f"></div>
+<div class="res"><div>Escalation probability</div><div class="big" id="p">-</div><div class="bar"><i id="b"></i></div><p id="v"></p><small>Ranking aid only: the model misses about half of escalated tickets at the 0.5 threshold.</small></div>
+<script>
+var M={"f": ["wait_hours", "messages", "reopen_count", "account_age_months", "priority", "sentiment"], "w": [0.622993425161897, 0.370491194101284, 0.4914930300114094, -0.2139932218538996, 0.5087016944593851, -0.778042909970706], "b": -0.9689495469173363, "m": [11.751794838066651, 5.096666666666667, 0.402, 30.783333333333335, 0.9883333333333333, -0.009775389678861664], "s": [8.476809553381907, 2.008811146479989, 0.6210711177742319, 17.284879390830493, 0.8194696794607629, 0.9734082291736524]};
+var S=[["wait_hours","Hours until first reply",0,72,1,12],["messages","Messages in thread",1,25,1,5],["reopen_count","Times reopened",0,5,1,0],["account_age_months","Account age (months)",1,60,1,24],["priority","Priority (0 low, 2 high)",0,2,1,1],["sentiment","Customer sentiment (-3 angry, 3 happy)",-3,3,0.5,0]];
+var el=document.getElementById("f");
+S.forEach(function(s,i){var l=document.createElement("label");l.innerHTML=s[1]+' <output id="o'+i+'"></output><input type="range" id="r'+i+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'">';el.appendChild(l);l.querySelector("input").oninput=run});
+function score(x){var z=M.b;for(var i=0;i<x.length;i++)z+=M.w[i]*(x[i]-M.m[i])/M.s[i];return 1/(1+Math.exp(-z))}
+function run(){var x=S.map(function(s,i){var v=parseFloat(document.getElementById("r"+i).value);document.getElementById("o"+i).textContent=v;return v});
+var p=score(x);document.getElementById("p").textContent=(p*100).toFixed(1)+"%";document.getElementById("b").style.width=(p*100)+"%";
+document.getElementById("v").textContent=p>=0.5?"Would be flagged for early senior review.":"Would stay in the normal queue."}
+run();
+</script></body></html>
